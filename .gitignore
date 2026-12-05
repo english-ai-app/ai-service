@@ -18,7 +18,11 @@ __pycache__/
 Thumbs.db
 
 # Logs
+log/
+logs/
 *.log
+*.log.*
+*.log-*
 
 # Test / coverage
 .pytest_cache/
