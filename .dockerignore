@@ -16,5 +16,6 @@ weights/**
 !weights/base/
 !weights/special/
 !weights/base/yolov10n.pt
-!weights/lion_tiger_best.pt
+!weights/lion_best.pt
+!weights/tiger_best.pt
 !weights/special/*.pt

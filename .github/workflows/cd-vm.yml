@@ -1,0 +1,39 @@
+# ==========================================================
+# AI SERVICE - CD
+# Không build lại. SSH vào VM và chạy deploy.sh:
+# tải image đúng tag, thay container ai-service, lỗi thì về bản cũ.
+# Secrets cần có: VPS_HOST, VPS_USER, VPS_SSH_KEY, VPS_KNOWN_HOSTS
+# ==========================================================
+name: AI Service CD - VM
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Tag image đã được CI đẩy lên GHCR
+        required: true
+        type: string
+
+jobs:
+  deploy:
+    name: Deploy ai-service
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: ai-service-vm
+      cancel-in-progress: false
+    steps:
+      - name: Run deploy.sh on VM
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          umask 077
+          printf '%s\n' "$VPS_SSH_KEY" > "$RUNNER_TEMP/key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          ssh -i "$RUNNER_TEMP/key" -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ServerAliveInterval=30 \
+            "$VPS_USER@$VPS_HOST" "bash ~/english-app/deploy.sh ai-service '$TAG'"
